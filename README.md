@@ -1,120 +1,58 @@
-# 📸 Manta Ray (가오리) — Photography Portfolio
+# Manta Ray — 사진작가 포트폴리오
 
-> **사진작가 가오리 / Manta Ray (김가을)의 공식 온라인 포트폴리오 웹사이트**  
-> 모던 미니멀리즘 디자인과 Next.js App Router, Cloudinary 미디어 인프라 기반의 고성능 아티스트 아카이브.
+사진작가 가오리(Manta Ray)의 공식 포트폴리오 사이트입니다. Next.js App Router와 Cloudinary로 만들었고,
+작가가 사진을 올리면 사이트가 따라 갱신되는 구조입니다.
 
-[![Live Demo](https://img.shields.io/badge/Live_Demo-mantaray02.vercel.app-black?logo=vercel)](https://mantaray02.vercel.app)
-[![Next.js](https://img.shields.io/badge/Next.js-16.3-black?logo=next.js)](https://nextjs.org/)
-[![React](https://img.shields.io/badge/React-19.2-61DAFB?logo=react)](https://react.dev/)
-[![Cloudinary](https://img.shields.io/badge/Cloudinary-Media_CDN-3448C5?logo=cloudinary)](https://cloudinary.com)
+- 라이브: https://mantaray02.vercel.app
+- 작업 폴더별 페이지: `portraits`, `projects`, `commissions`, `about`, `upload-guide`
 
----
+## 화면
 
-## 🌐 1. 웹사이트 접속 및 링크 (Links)
-- **공식 라이브**: [https://mantaray02.vercel.app](https://mantaray02.vercel.app)
-- **예정 커스텀 도메인**: `mantaray02.com`
-- **작가 공식 인스타그램**: [@manta_ray_02](https://www.instagram.com/manta_ray_02/) · [@manta_ray_archive](https://www.instagram.com/manta_ray_archive/)
-- **문의 이메일**: [hello@mantaray02.com](mailto:hello@mantaray02.com)
+- **홈** — 대표작이 서로 다른 속도로 흐르는 세로 3열 마키. 중앙 오버레이에서 카테고리로 들어갑니다.
+- **갤러리** — 사진 비율(세로·가로·정사각)에 맞춰 자동으로 정렬되는 그리드. 모바일은 1~2열, 데스크톱은 3~4열.
+- **라이트박스** — 사진을 누르면 전체화면으로 열리고, `←` `→`로 이동, `Esc`로 닫습니다. 순번과 캡션이 함께 나옵니다.
+- **작가 정보·문의** — 소개, 경력, 인스타그램·메일 링크.
 
----
+## 사진 관리
 
-## ✨ 2. 핵심 인터랙션 및 기능 (Key Features)
+어드민 CMS나 DB 없이 Cloudinary 미디어 라이브러리 폴더에 사진을 올리면 사이트에 반영됩니다.
+Cloudinary 설정이 없으면 `public/work/*.svg` 자리표시자로 화면이 비지 않게 동작합니다.
 
-### 🎞️ 1) 수직 마키 홈 캔버스 (Infinite Vertical Marquee)
-- 메인 화면 진입 시 작가의 대표작들이 서로 다른 3가지 속도(`speed1`, `speed2`, `speed3`)로 부드럽게 무한 스크롤되는 감각적인 3열 캔버스 구현.
-- 화면 중앙의 미니멀 오버레이 카테고리(`Portraits`, `Projects`, `Commissions`)를 통해 몰입감 있는 진입 동선 제공.
+## 보안·운영 설정
 
-### 🖼️ 2) 플루이드 반응형 포토 그리드 (Fluid Responsive Grid)
-- 사진의 종횡비(`portrait`, `landscape`, `square`)에 따라 자동 정렬되는 플렉시블 그리드 레이아웃.
-- 모바일 환경(1~2열 최적화)과 데스크톱 와이드 스크린 환경(3~4열)을 완벽하게 분기 지원.
+- `next.config.ts`에서 CSP, HSTS, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`,
+  `Permissions-Policy`(카메라·마이크·결제 차단)를 헤더로 내려보냅니다.
+- `middleware.ts`가 요청마다 `x-request-id`를 만들어 로그를 따라갈 수 있게 합니다.
+- 잘못된 요청은 `src/lib/errors`의 공통 처리로 응답합니다.
 
-### 🔍 3) 풀스크린 인터랙티브 라이트박스 (Interactive Lightbox)
-- 갤러리의 모든 사진 클릭 시 즉시 고화질 전체화면 뷰어 모달 진입.
-- **키보드 접근성 완벽 지원**:
-  - `←` (이전 사진) / `→` (다음 사진)
-  - `Escape` (라이트박스 닫기)
-- 인덱스 카운터(`1 / 8`) 및 캡션 오버레이 표시.
+## 실행
 
-### ☁️ 4) 작가 친화적 제로 백엔드 CMS (Cloudinary Media Sync)
-- 복잡한 어드민 CMS나 데이터베이스 없이, 작가가 [Cloudinary](https://cloudinary.com) 미디어 라이브러리 폴더에 사진을 업로드하기만 하면 1분 내 사이트에 실시간 자동 동기화.
-- 로컬 환경 및 API 미연결 시 `public/work/*.svg` 플레이스홀더로 무중단 구동.
-
----
-
-## 🛡️ 3. 엔터프라이즈 보안 및 성능 아키텍처 (Security & Performance)
-
-컴퓨터공학 실무 표준을 준수한 엄격한 보안 헤더와 에러 차단 아키텍처를 탑재했습니다:
-
-```text
-[ Client Request ] 
-       │
-       ▼
-[ middleware.ts ] ───▶ x-request-id UUID 생성 및 전역 헤더 주입
-       │
-       ▼
-[ next.config.ts ] ──▶ 엄격한 보안 헤더 정책 강제
-       ├─ Content-Security-Policy (CSP: default-src 'self', frame-ancestors 'none')
-       ├─ Strict-Transport-Security (HSTS: max-age=2년, preload)
-       ├─ X-Frame-Options: DENY (Clickjacking 차단)
-       ├─ X-Content-Type-Options: nosniff (MIME Sniffing 방지)
-       ├─ Permissions-Policy: camera=(), microphone=(), payment=() (불필요 API 차단)
-       └─ Cross-Origin-Opener/Resource-Policy: same-origin
-       │
-       ▼
-[ global-error.tsx / error.tsx ] ──▶ 프로덕션 환경 내부 스택트레이스 노출 원천 차단
-```
-
----
-
-## 📁 4. 사진 업로드 가이드 (작가 전용)
-
-Cloudinary Media Library에 아래 폴더 구조로 사진을 업로드하면 즉시 포트폴리오에 반영됩니다:
-
-```text
-mantaray/
-├── home/                # 홈 캔버스 마키 롤링 사진
-├── portraits/           # 인물 사진 컬렉션
-├── projects/            # 개인 프로젝트 및 에세이
-│   └── {시리즈이름}/     # 개별 프로젝트 슬러그별 사진 (예: once-useful, diary-light)
-└── commissions/         # 상업 및 외주 의뢰 사진
-```
-
----
-
-## 💻 5. 로컬 개발 및 실행 (Getting Started)
-
-### 환경 변수 설정
-`.env.example` 파일을 복사하여 `.env.local`을 생성합니다:
-```bash
-cp .env.example .env.local
-```
-
-필요 환경 변수:
-```env
-CLOUDINARY_CLOUD_NAME=your_cloud_name
-CLOUDINARY_API_KEY=your_api_key
-CLOUDINARY_API_SECRET=your_api_secret
-```
-*(환경변수가 없어도 로컬 플레이스홀더 모드로 완벽히 작동합니다.)*
-
-### 의존성 설치 및 로컬 서버 구동
 ```bash
 npm install
+cp .env.example .env.local
 npm run dev
 ```
-브라우저에서 `http://localhost:3000`으로 접속합니다.
 
-### 린트 및 품질 점검 스크립트
-```bash
-npm run lint         # ESLint 린트 검사
-npm run lint:fix     # 린트 자동 교정
-npm run format       # Prettier 포맷팅
-npm run build        # 프로덕션 빌드 검증
-npm run audit        # 보안 취약점 점검
+`.env.local`(Vercel에서는 프로젝트 환경 변수)
+
+```
+NEXT_PUBLIC_SITE_URL=https://mantaray02.com
+CLOUDINARY_CLOUD_NAME=
+CLOUDINARY_API_KEY=
+CLOUDINARY_API_SECRET=
+REVALIDATE_SECRET=        # 선택: /api/revalidate 웹훅용
 ```
 
----
+## 구조
 
-## 👩‍💻 저작권 및 크레딧
-- **Photography**: 가오리 · Manta Ray (김가을)
-- **Development**: 윤나래 ([@yn2511](https://github.com/yn2511))
+```
+src/app/          페이지와 API 라우트 (home, portraits, projects, commissions, about, upload-guide)
+src/features/     화면 단위 컴포넌트 (home, gallery, works, about, navigation)
+src/components/   공통 요소 (커서, 링크, 카테고리 배너)
+src/lib/          Cloudinary 연동, 로거, 에러 처리
+src/hooks/        스크롤 잠금, Esc 키 처리
+```
+
+## 배포
+
+Vercel에 연결해 쓰고 있습니다. 커스텀 도메인은 `mantaray02.com`으로 옮길 예정입니다.
